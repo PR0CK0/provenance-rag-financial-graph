@@ -147,10 +147,12 @@ as future work, not required for the experiment.
 This corpus is one arm of a controlled comparison. `baseline.py` renders the **same facts**
 two ways, and the only variable is whether the lineage is present:
 
-| Corpus | Built by | Contains |
+Both corpora have the **same granularity** — one chunk per `(company, concept, period)`:
+
+| Corpus | Built by | Each chunk contains |
 |---|---|---|
-| provenance-PRESENT | `verbalize_prov` | one chunk per restatement: original value, restated value, both filings/dates, auditor |
-| provenance-ABSENT (baseline) | `verbalize_baseline` | current-state only — the latest value per (company, concept, period). Original value, "was restated", who/when: **gone** |
+| provenance-PRESENT | `verbalize_prov` | current value **+** lineage (original value, restatement history, auditor) — a **superset** of the baseline chunk |
+| provenance-ABSENT (baseline) | `verbalize_baseline` | current value only. Original value, "was restated", who/when: **gone** |
 
 `trial.py` runs a self-contained **retrieval trial** — the same pure-Python BM25 retriever over
 both corpora, with questions auto-generated from the data (so gold answers are known, not judged),
@@ -179,12 +181,13 @@ context? Measured on the full corpus (200/stratum, k=5):
 isn't merely *worse* — its corpus doesn't contain the lineage, so it is **information-theoretically
 incapable** of answering `REQ-PROV`. That interaction (parity on factual, gap on lineage) is the result.
 
-**Optional generation** (local Ollama, `ministral-3:3b`) confirms it end-to-end: baseline scores
-**0%** on both lineage strata even with a real LLM. Caveats reported honestly — generation quality is
-model-dependent: small local models reformat numbers (exact-match under-counts) and can be *distracted*
-by the longer provenance context on trivial factual questions (baseline's terse current-state actually
-generates slightly better there). A larger model / LLM-judge — the colleague's RAG remit — closes that;
-the no-LLM retrieval metric above is the reproducible headline.
+**Optional generation** (`--generate`, local Ollama or any LLM) confirms it end-to-end with both a
+small 3B model and Claude Haiku: the **baseline scores 0% on both lineage strata** even with a real LLM
+— when forced it answers `unknown` or silently returns the *current* value when asked for the *original*.
+Provenance, being a superset, holds parity-or-better on factual questions too. Generation exact-match is
+noisier than retrieval (small samples, number formatting), so the no-LLM retrieval metric above is the
+reproducible headline. **Full deep-dive — BM25 mechanics, why it proves the thesis, the corpus-design
+lesson, and the small-vs-large numbers — is in [`docs/EXPERIMENT.md`](docs/EXPERIMENT.md).**
 
 ## Schema (PROV-O)
 ```mermaid

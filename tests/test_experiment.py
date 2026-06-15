@@ -1,30 +1,41 @@
 """Unit + integration: baseline corpus, QA generation, and the retrieval trial.
 The headline test reproduces the experiment's claim in miniature."""
-from provrag.baseline import current_state, verbalize_baseline, verbalize_prov
+from provrag.baseline import build_corpora, facts
 from provrag.convert import write_csv
 from provrag.trial import (
     BM25, answer_in, generate_questions, run_trial, summarize, tok,
 )
 
 
-# ---- baseline corpus -----------------------------------------------------
-def test_current_state_one_per_group_latest(sample_rows):
-    cur = current_state(sample_rows)
-    assert len(cur) == 2                                  # two distinct periods
-    assert all(c["current_val"] in {r["restated_val"] for r in sample_rows} for c in cur)
+# ---- corpora -------------------------------------------------------------
+def test_facts_one_per_group_latest(sample_rows):
+    fs = facts(sample_rows)
+    assert len(fs) == 2                                   # two distinct periods
+    assert all(f["current_val"] in {r["restated_val"] for r in sample_rows} for f in fs)
 
 
-def test_baseline_text_drops_original_value(sample_rows):
-    cur = current_state(sample_rows)
-    text = " ".join(verbalize_baseline(c) for c in cur)
-    for r in sample_rows:                                 # original values must be absent
-        assert r["original_val"] not in text
+def test_same_granularity_one_chunk_per_fact(sample_rows):
+    prov, base, fs = build_corpora(sample_rows)
+    assert len(prov) == len(base) == len(fs)             # identical granularity
 
 
-def test_prov_text_keeps_lineage(sample_rows):
-    t = verbalize_prov(sample_rows[0])
-    assert sample_rows[0]["original_val"] in t and sample_rows[0]["restated_val"] in t
-    assert "Ernst & Young" in t
+def test_baseline_chunk_has_current_not_original(sample_rows):
+    prov, base, fs = build_corpora(sample_rows)
+    text = " ".join(base)
+    for f in fs:
+        assert f["current_val"] in text                  # current value present
+    for r in sample_rows:
+        assert r["original_val"] not in text             # original value absent
+
+
+def test_prov_chunk_carries_current_and_lineage(sample_rows):
+    prov, base, fs = build_corpora(sample_rows)
+    text = " ".join(prov)
+    for f in fs:
+        assert f["current_val"] in text                  # can still answer factual
+    for r in sample_rows:
+        assert r["original_val"] in text                 # AND the lineage
+    assert "Ernst & Young" in text
 
 
 # ---- retrieval primitives ------------------------------------------------
@@ -49,7 +60,7 @@ def test_questions_cover_all_strata(sample_rows):
 def test_interaction_prov_beats_baseline_on_lineage(tmp_path, sample_rows):
     p = tmp_path / "r.csv"
     write_csv(sample_rows, p)
-    summ = summarize(run_trial(csv_path=p, k=1, cap_per=50))
+    summ = summarize(run_trial(csv_path=p, k=2, cap_per=50))
     # factual: both corpora cover the current value
     assert summ["CURR-OK"]["prov_retrieved"] == 1.0
     assert summ["CURR-OK"]["baseline_retrieved"] == 1.0

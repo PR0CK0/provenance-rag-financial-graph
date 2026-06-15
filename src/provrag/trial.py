@@ -132,7 +132,9 @@ def run_trial(csv_path=None, k=5, cap_per=150, generate=False, model="llama3.2")
             ctx = " ".join(corpus[i] for i in bm.search(tok(q.question), k))
             rec[f"{name}_retrieved"] = answer_in(ctx, q.answer)
             if generate:
-                rec[f"{name}_gen_ok"] = answer_in(ollama_generate(model, q.question, ctx), q.answer)
+                ans = ollama_generate(model, q.question, ctx)
+                rec[f"{name}_gen_text"] = ans.strip()[:200]
+                rec[f"{name}_gen_ok"] = answer_in(ans, q.answer)
         results.append(rec)
     return results
 
@@ -159,6 +161,7 @@ def main() -> None:
     p.add_argument("--cap-per", type=int, default=150, help="max questions per stratum")
     p.add_argument("--generate", action="store_true", help="also generate answers via local Ollama")
     p.add_argument("--model", default="llama3.2")
+    p.add_argument("--save", default=str(DATA / "trial_results.json"))
     args = p.parse_args()
 
     gen = args.generate
@@ -168,7 +171,23 @@ def main() -> None:
 
     results = run_trial(k=args.k, cap_per=args.cap_per, generate=gen, model=args.model)
     table = summarize(results, generate=gen)
-    (DATA / "trial_results.json").write_text(json.dumps({"k": args.k, "table": table}, indent=2))
+    out = {"k": args.k, "n_per_stratum": args.cap_per, "model": args.model if gen else None, "table": table}
+    if gen:
+        # real evidence of the small-model confusion: factual Qs the baseline's terse
+        # chunk gets right but the verbose provenance chunk trips the model on.
+        out["confusion_examples"] = [
+            {"question": r["question"], "gold": r["answer"],
+             "prov_model_answer": r["prov_gen_text"], "baseline_model_answer": r["baseline_gen_text"]}
+            for r in results
+            if r["stratum"] == "CURR-OK" and r.get("baseline_gen_ok") and not r.get("prov_gen_ok")][:5]
+        # and lineage Qs only provenance can answer
+        out["lineage_examples"] = [
+            {"question": r["question"], "gold": r["answer"],
+             "prov_model_answer": r["prov_gen_text"], "baseline_model_answer": r["baseline_gen_text"]}
+            for r in results
+            if r["stratum"].startswith("REQ-PROV") and r.get("prov_gen_ok") and not r.get("baseline_gen_ok")][:5]
+    from pathlib import Path
+    Path(args.save).write_text(json.dumps(out, indent=2))
 
     cols = ["n", "prov_retrieved", "baseline_retrieved"] + (["prov_gen", "baseline_gen"] if gen else [])
     print(f"\nRetrieval trial (k={args.k}) — answer-coverage by stratum:\n")

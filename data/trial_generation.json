@@ -1,0 +1,74 @@
+{
+  "k": 5,
+  "n_per_stratum": 20,
+  "model": "ministral-3:3b",
+  "table": {
+    "CURR-OK": {
+      "n": 20,
+      "prov_retrieved": 1.0,
+      "baseline_retrieved": 1.0,
+      "prov_gen": 0.8,
+      "baseline_gen": 0.65
+    },
+    "REQ-PROV-auditor": {
+      "n": 20,
+      "prov_retrieved": 1.0,
+      "baseline_retrieved": 0.0,
+      "prov_gen": 1.0,
+      "baseline_gen": 0.0
+    },
+    "REQ-PROV-original": {
+      "n": 20,
+      "prov_retrieved": 1.0,
+      "baseline_retrieved": 0.0,
+      "prov_gen": 0.65,
+      "baseline_gen": 0.0
+    }
+  },
+  "confusion_examples": [
+    {
+      "question": "What was A. H. Belo Corp's OperatingIncomeLoss for fiscal FY 2018 (period ending 2018-12-31)?",
+      "gold": "-26832000",
+      "prov_model_answer": "-179,460,000 USD (first restated value)\n-268,320,000 USD (latest restated value)",
+      "baseline_model_answer": "-17946000 USD (or -26832000 USD)"
+    },
+    {
+      "question": "What was ABVC BIOPHARMA, INC.'s EarningsPerShareDiluted for fiscal Q3 2025 (period ending 2025-09-30)?",
+      "gold": "-0.28",
+      "prov_model_answer": "-0.09 USD/share (restated)",
+      "baseline_model_answer": "-0.09 USD/share (first value)\n-0.28 USD/share"
+    }
+  ],
+  "lineage_examples": [
+    {
+      "question": "What did A. H. Belo Corp originally report for NetIncomeLoss for fiscal FY 2018, before any restatement?",
+      "gold": "151000",
+      "prov_model_answer": "151000 USD",
+      "baseline_model_answer": "-19,637,000 USD"
+    },
+    {
+      "question": "What did A. H. Belo Corp originally report for NetIncomeLoss for fiscal Q2 2019, before any restatement?",
+      "gold": "13849000",
+      "prov_model_answer": "16861000 USD (for the first reported value)\n13849000 USD (for the second reported value)",
+      "baseline_model_answer": "16,528,000 USD"
+    },
+    {
+      "question": "What did A. H. Belo Corp originally report for NetIncomeLoss for fiscal Q2 2019, before any restatement?",
+      "gold": "16861000",
+      "prov_model_answer": "16861000 USD (for the first reported value)\n13849000 USD (for the second reported value)",
+      "baseline_model_answer": "16,528,000 USD"
+    },
+    {
+      "question": "What did A. H. Belo Corp originally report for OperatingIncomeLoss for fiscal FY 2018, before any restatement?",
+      "gold": "-1003000",
+      "prov_model_answer": "-1003000 USD",
+      "baseline_model_answer": "-17,946,000 USD"
+    },
+    {
+      "question": "What did A. H. Belo Corp originally report for OperatingIncomeLoss for fiscal Q1 2019, before any restatement?",
+      "gold": "-4052000",
+      "prov_model_answer": "-4052000 USD",
+      "baseline_model_answer": "unknown"
+    }
+  ]
+}

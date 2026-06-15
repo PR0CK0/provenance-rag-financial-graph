@@ -1,5 +1,7 @@
 {
   "k": 5,
+  "n_per_stratum": 200,
+  "model": null,
   "table": {
     "CURR-OK": {
       "n": 200,
@@ -13,7 +15,7 @@
     },
     "REQ-PROV-original": {
       "n": 200,
-      "prov_retrieved": 0.93,
+      "prov_retrieved": 0.925,
       "baseline_retrieved": 0.01
     }
   }
