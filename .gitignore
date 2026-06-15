@@ -11,8 +11,10 @@ htmlcov/
 .venv/
 
 # generated / large / regenerable (kept out of git)
-data/raw/                         # archived SEC JSON — regenerable; manifest.json pins it by sha256
-data/restatements.roundtrip.csv   # round-trip check artifact
+# archived SEC JSON — regenerable; manifest.json pins it by sha256
+data/raw/
+# round-trip check artifact
+data/restatements.roundtrip.csv
 
 # OS
 .DS_Store
