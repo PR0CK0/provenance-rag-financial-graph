@@ -1,20 +1,67 @@
 # provrag — provenance corpus toolkit
 
 Real **SEC restatement lineage** rendered as **PROV-O**, with lossless **CSV ↔ TTL**
-conversion and a small graph-visualization demo. Built for the *Provenance-Based RAG*
+conversion and an offline interactive graph explorer. Built for the *Provenance-Based RAG*
 experiment: the provenance is real SEC data (not synthetic), and the same facts are
 expressed as both a spreadsheet and a knowledge graph — so the experimental variable
 is **provenance content, not file format**.
 
-## What a "restatement" gives us for free
-The same fiscal figure (e.g. Apple FY2008 net income) is reported in an original
-filing, then **revised** in a later amended filing. That value-change-across-filings,
-with timestamps and the filing identities, **is** PROV-O lineage — no invention:
+## What is a restatement?
+
+When a public company files its financials with the SEC (a **10-K** annual or **10-Q**
+quarterly report) and later discovers an error, it files an **amended** report — a
+**10-K/A** or **10-Q/A** — that *restates* the affected numbers. The original figure is
+not deleted; both versions stay on the public record, each tied to its own filing, its
+own filing date, and the officers/auditor behind it.
+
+That is provenance, for free and for real. The *same* fiscal fact (e.g. Apple FY2008 net
+income) now has a documented lineage: an original value, a corrected value, who reported
+each, when, and in which document — exactly PROV-O's `wasRevisionOf` / `generatedAtTime` /
+`wasAttributedTo`. Nothing is synthesized:
 
 | | value | filing | filed |
 |---|---|---|---|
 | original | \$4.834B | 10-K  `…214859` | 2009-10-27 |
 | restated | \$6.119B | 10-K/A `…012091` | 2010-01-25 |
+
+We detect a restatement mechanically: the **same concept + same fiscal period** reported
+with a **different value across two filings**. The earlier value is superseded by the later.
+
+## The graph: babygraphs and how they interconnect
+
+**One restatement event = one "babygraph"** — a small, self-contained subgraph (this is
+exactly what the explorer steps through with ←/→). Its anatomy:
+
+| Node (color) | What it is | Key edges |
+|---|---|---|
+| 🔴 `pr:Restatement` | the correction event (a `prov:Activity`) | `prov:used` → original figure · `prov:generated` → restated figure · `prov:wasAssociatedWith` → company |
+| 🟢 `pr:Figure` ×2 | the original and restated values | restated `prov:wasRevisionOf` original · original `prov:wasInvalidatedBy` the restatement |
+| 🔵 `pr:Filing` ×2 | the 10-K and the 10-K/A documents | each figure `prov:wasDerivedFrom` its filing |
+| 🟣 Company | the issuer (`prov:Organization`) | each figure `prov:wasAttributedTo` it |
+| 🟠 `pr:Period` | the fiscal period | each figure `pr:duringPeriod` it |
+
+So a single babygraph reads: *"this restatement **used** the original \$4.834B figure (derived
+from the 10-K) and **generated** the restated \$6.119B figure (derived from the 10-K/A); the
+restated value **is a revision of** the original, which was **invalidated by** the restatement;
+both are **attributed to** Apple and fall **during** FY2008."*
+
+**How babygraphs interconnect into one knowledge graph.** On their own, each company's events
+would be an isolated island. Three shared "connector" nodes bridge them — and these are what
+the explorer walks when you click a hub:
+
+| Shared node (color) | Bridges… | Via |
+|---|---|---|
+| 🟣 Company | all restatements of the *same* issuer | `wasAttributedTo` / `wasAssociatedWith` |
+| 🩷 `pr:Auditor` | *different* companies sharing an audit firm (keyed by PCAOB id) | `pr:auditedBy` |
+| 🩵 `pr:Industry` | companies in the *same* SIC sector | `pr:hasIndustry` |
+| 🟠 `pr:Period` | companies restating the *same* fiscal period | `pr:duringPeriod` |
+
+With these, the corpus collapses from one-island-per-company into a few large connected
+components (most companies reachable from each other). That connectivity is the point: it makes
+cross-company questions — *"which audit firm's clients restate most?"*, *"do firms in this sector
+restate revenue more?"* — answerable as graph traversals, which a flat per-company spreadsheet
+cannot do. In the explorer, click a 🩷 auditor or 🩵 industry hub to fan out to the other
+companies it connects.
 
 ## Setup (no conda; stdlib venv)
 ```bash
