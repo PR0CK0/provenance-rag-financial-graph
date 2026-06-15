@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "provrag"
+version = "0.1.0"
+description = "Provenance-based RAG: real SEC restatement lineage as PROV-O, with CSV<->TTL interop"
+requires-python = ">=3.9"
+dependencies = [
+    "rdflib",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-cov"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --cov=provrag --cov-report=term-missing"
+markers = [
+    "network: hits live SEC / W3C endpoints (deselected unless --run-network)",
+]

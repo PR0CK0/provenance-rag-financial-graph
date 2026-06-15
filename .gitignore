@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# virtualenv
+.venv/
+
+# generated / large / regenerable (kept out of git)
+data/raw/                         # archived SEC JSON — regenerable; manifest.json pins it by sha256
+data/restatements.roundtrip.csv   # round-trip check artifact
+
+# OS
+.DS_Store
+
+# NOTE: data/restatements.csv, data/restatements.ttl, data/manifest.json,
+# data/ontology/*.ttl, and web/ ARE committed on purpose — small, and the
+# colleague wants to see them instantly without running anything.
