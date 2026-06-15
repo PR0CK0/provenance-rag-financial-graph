@@ -1,0 +1,160 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix pr: <https://provrag.org/ns#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+prov:generated a owl:ObjectProperty ;
+    rdfs:domain pr:Restatement ;
+    rdfs:isDefinedBy prov: ;
+    rdfs:range pr:Figure .
+
+prov:generatedAtTime a owl:DatatypeProperty ;
+    rdfs:domain prov:Entity ;
+    rdfs:isDefinedBy prov: ;
+    rdfs:range xsd:date .
+
+prov:startedAtTime a owl:DatatypeProperty ;
+    rdfs:domain pr:Restatement ;
+    rdfs:isDefinedBy prov: ;
+    rdfs:range xsd:date .
+
+prov:used a owl:ObjectProperty ;
+    rdfs:domain pr:Restatement ;
+    rdfs:isDefinedBy prov: ;
+    rdfs:range pr:Figure .
+
+prov:wasAssociatedWith a owl:ObjectProperty ;
+    rdfs:domain pr:Restatement ;
+    rdfs:isDefinedBy prov: ;
+    rdfs:range prov:Agent,
+        prov:Organization .
+
+prov:wasAttributedTo a owl:ObjectProperty ;
+    rdfs:domain pr:Figure ;
+    rdfs:isDefinedBy prov: ;
+    rdfs:range prov:Agent,
+        prov:Organization .
+
+prov:wasDerivedFrom a owl:ObjectProperty ;
+    rdfs:domain pr:Figure ;
+    rdfs:isDefinedBy prov: ;
+    rdfs:range pr:Filing .
+
+prov:wasInvalidatedBy a owl:ObjectProperty ;
+    rdfs:domain pr:Figure ;
+    rdfs:isDefinedBy prov: ;
+    rdfs:range pr:Restatement .
+
+prov:wasRevisionOf a owl:ObjectProperty ;
+    rdfs:domain pr:Figure ;
+    rdfs:isDefinedBy prov: ;
+    rdfs:range pr:Figure .
+
+<https://provrag.org/ns> a owl:Ontology ;
+    rdfs:label "ProvRAG ontology" ;
+    rdfs:comment "Generated deterministically from the restatement data graph; declares pr: terms and situates the prov: terms actually used." .
+
+pr:accession a owl:DatatypeProperty ;
+    rdfs:domain pr:Filing ;
+    rdfs:range xsd:string .
+
+pr:auditedBy a owl:ObjectProperty ;
+    rdfs:domain prov:Agent,
+        prov:Organization ;
+    rdfs:range pr:Auditor .
+
+pr:auditorFirmId a owl:DatatypeProperty ;
+    rdfs:domain pr:Auditor ;
+    rdfs:range xsd:string .
+
+pr:auditorLocation a owl:DatatypeProperty ;
+    rdfs:domain prov:Agent,
+        prov:Organization ;
+    rdfs:range xsd:string .
+
+pr:auditorName a owl:DatatypeProperty ;
+    rdfs:domain prov:Agent,
+        prov:Organization ;
+    rdfs:range xsd:string .
+
+pr:cik a owl:DatatypeProperty ;
+    rdfs:domain prov:Agent,
+        prov:Organization ;
+    rdfs:range xsd:string .
+
+pr:concept a owl:DatatypeProperty ;
+    rdfs:domain pr:Figure ;
+    rdfs:range xsd:string .
+
+pr:deltaAbs a owl:DatatypeProperty ;
+    rdfs:domain pr:Restatement ;
+    rdfs:range xsd:decimal .
+
+pr:deltaPct a owl:DatatypeProperty ;
+    rdfs:domain pr:Restatement ;
+    rdfs:range xsd:decimal .
+
+pr:duringPeriod a owl:ObjectProperty ;
+    rdfs:domain pr:Figure ;
+    rdfs:range pr:Period .
+
+pr:fiscalPeriod a owl:DatatypeProperty ;
+    rdfs:domain pr:Figure ;
+    rdfs:range xsd:string .
+
+pr:fiscalYear a owl:DatatypeProperty ;
+    rdfs:domain pr:Figure ;
+    rdfs:range xsd:integer .
+
+pr:form a owl:DatatypeProperty ;
+    rdfs:domain pr:Filing ;
+    rdfs:range xsd:string .
+
+pr:hasIndustry a owl:ObjectProperty ;
+    rdfs:domain prov:Agent,
+        prov:Organization ;
+    rdfs:range pr:Industry .
+
+pr:periodEnd a owl:DatatypeProperty ;
+    rdfs:range xsd:date .
+
+pr:periodStart a owl:DatatypeProperty ;
+    rdfs:range xsd:date .
+
+pr:sicCode a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+pr:unit a owl:DatatypeProperty ;
+    rdfs:domain pr:Figure ;
+    rdfs:range xsd:string .
+
+prov:Activity a owl:Class ;
+    rdfs:isDefinedBy prov: .
+
+pr:Industry a owl:Class .
+
+pr:Period a owl:Class .
+
+pr:Auditor a owl:Class ;
+    rdfs:subClassOf prov:Agent,
+        prov:Organization .
+
+prov:Entity a owl:Class ;
+    rdfs:isDefinedBy prov: .
+
+pr:Filing a owl:Class ;
+    rdfs:subClassOf prov:Entity .
+
+pr:Restatement a owl:Class ;
+    rdfs:subClassOf prov:Activity .
+
+prov:Agent a owl:Class ;
+    rdfs:isDefinedBy prov: .
+
+prov:Organization a owl:Class ;
+    rdfs:isDefinedBy prov: .
+
+pr:Figure a owl:Class ;
+    rdfs:subClassOf prov:Entity .
+
