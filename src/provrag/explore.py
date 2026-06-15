@@ -97,7 +97,11 @@ def build_elements(g: Graph) -> dict:
             edges.append({"id": f"e{i}", "from": str(s), "to": str(o), "label": EDGE_LABELS[p]})
 
     seeds = [str(s) for s in sorted(g.subjects(RDF.type, Restatement), key=str)]
-    return {"nodes": nodes, "edges": edges, "seeds": seeds}
+    deg = {}
+    for e in edges:
+        deg[e["from"]] = deg.get(e["from"], 0) + 1
+        deg[e["to"]] = deg.get(e["to"], 0) + 1
+    return {"nodes": nodes, "edges": edges, "seeds": seeds, "deg": deg}
 
 
 def ensure_assets() -> tuple:
@@ -173,6 +177,7 @@ _TEMPLATE = r"""<!DOCTYPE html>
 <script>
 const DATA = /*DATA*/;
 const ALL = {}; DATA.nodes.forEach(n => ALL[n.id] = n);
+const DEG = DATA.deg || {};
 const INC = {};                                  // node -> incident edge objects
 DATA.edges.forEach(e => {(INC[e.from]=INC[e.from]||[]).push(e);(INC[e.to]=INC[e.to]||[]).push(e);});
 const nodes = new vis.DataSet(), edges = new vis.DataSet();
@@ -183,18 +188,32 @@ const net = new vis.Network(document.getElementById('net'), {nodes, edges}, {
   interaction:{hover:true,dragView:true,zoomView:true,keyboard:false,tooltipDelay:120}
 });
 let seedIdx = 0, physicsOn = true;
+const HUB = 10;        // don't auto-traverse THROUGH nodes with more edges than this (company/period/auditor)
+const BUDGET = 30;     // max nodes in a babygraph
+const MAX_FAN = 40;    // max neighbours revealed per click (a serial-restater company has hundreds)
 function showNode(id){ if(ALL[id] && !nodes.get(id)) nodes.add(ALL[id]); }
 function showEdge(e){ if(!edges.get(e.id)) edges.add(e); }
-function expand(id, depth){                       // reveal id and neighbours to `depth`
-  showNode(id);
-  if(depth<=0) return;
-  (INC[id]||[]).forEach(e => { showEdge(e); const o = e.from===id?e.to:e.from; expand(o, depth-1); });
+function fan(id, cap){                             // reveal up to `cap` neighbours of id (no recursion)
+  let n = 0;
+  for(const e of (INC[id]||[])){ if(n>=cap) break; const o = e.from===id?e.to:e.from; showNode(o); showEdge(e); n++; }
+}
+function babygraph(seed){                          // BFS, but stop AT hubs (don't fan them) and cap size
+  nodes.clear(); edges.clear(); showNode(seed);
+  const q = [[seed, 2]], seen = new Set([seed]);
+  while(q.length && nodes.length < BUDGET){
+    const [id, d] = q.shift(); if(d <= 0) continue;
+    for(const e of (INC[id]||[])){
+      const o = e.from===id ? e.to : e.from;
+      showNode(o); showEdge(e);
+      if(!seen.has(o)){ seen.add(o); if((DEG[o]||0) <= HUB) q.push([o, d-1]); }  // hubs shown, not traversed
+      if(nodes.length >= BUDGET) break;
+    }
+  }
 }
 function step(d){
   if(!DATA.seeds.length) return;
   seedIdx = (seedIdx + d + DATA.seeds.length) % DATA.seeds.length;
-  nodes.clear(); edges.clear();
-  expand(DATA.seeds[seedIdx], 2);                 // a complete babygraph around one restatement
+  babygraph(DATA.seeds[seedIdx]);
   document.getElementById('counter').textContent =
     `babygraph ${seedIdx+1} / ${DATA.seeds.length}`;
   setTimeout(()=>net.fit({animation:true}), 80);
@@ -202,10 +221,10 @@ function step(d){
 function doSearch(){
   const q = document.getElementById('search').value.toLowerCase();
   const hit = DATA.nodes.find(n => n.label.toLowerCase().includes(q));
-  if(hit){ expand(hit.id, 1); net.selectNodes([hit.id]); net.focus(hit.id,{scale:1.1,animation:true}); }
+  if(hit){ showNode(hit.id); fan(hit.id, MAX_FAN); net.selectNodes([hit.id]); net.focus(hit.id,{scale:1.1,animation:true}); }
 }
 function physics(){ physicsOn=!physicsOn; net.setOptions({physics:{enabled:physicsOn}}); }
-net.on('click', p => { if(p.nodes.length) expand(p.nodes[0], 1); });   // fan out on click
+net.on('click', p => { if(p.nodes.length) fan(p.nodes[0], MAX_FAN); });   // bounded fan-out on click
 window.addEventListener('keydown', e => {
   if(e.target.tagName==='INPUT') return;
   if(e.key==='ArrowRight') step(1);
