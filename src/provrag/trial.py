@@ -95,7 +95,11 @@ def generate_questions(rows, cap_per=150):
         by.setdefault(q.stratum, []).append(q)
     out = []
     for lst in by.values():
-        out.extend(lst[:cap_per])
+        if len(lst) <= cap_per:
+            out.extend(lst)
+        else:                                  # even-spaced, deterministic: span the
+            step = len(lst) / cap_per          # whole corpus, not just the "A..." companies
+            out.extend(lst[int(i * step)] for i in range(cap_per))
     return out
 
 

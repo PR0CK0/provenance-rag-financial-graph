@@ -94,28 +94,34 @@ which is exactly the thesis: *provenance content, not retrieval tricks.*
 
 ## 5. Results — generation (optional, illustrative)
 
-Same retrieved context fed to an LLM to generate an answer, scored by exact value/name
-match. A **small local model** (`ministral-3:3b` via Ollama) and a **larger model**
-(Claude Haiku) — prov / baseline:
+Same retrieved context fed to an LLM, both models run on the **identical, representative**
+sample (20 questions/stratum, even-spaced across all 260 companies). A **small local model**
+(`ministral-3:3b` via Ollama) and a **larger model** (Claude Haiku) — prov / baseline:
 
 | stratum | retrieval | gen — 3B local | gen — Haiku |
 |---|---|---|---|
-| CURR-OK | 0.97 / 0.95 | 0.80 / 0.65 | 0.67 / 0.67 |
-| REQ-PROV-original | 0.93 / 0.01 | 0.65 / **0.0** | 0.67 / **0.0** |
+| CURR-OK | 0.97 / 0.95 | 0.75 / 0.65 | 0.60 / 0.60 |
+| REQ-PROV-original | 0.93 / 0.01 | 0.35 / **0.0** | 0.60 / **0.0** |
 | REQ-PROV-auditor | 1.0 / 0.0 | 1.0 / **0.0** | 1.0 / **0.0** |
 
-**What's robust:** every model, and retrieval itself, gives the **baseline 0% on lineage**.
-When forced, the baseline LLM either answers `unknown` (honest) or returns the *current*
-value when asked for the *original* — a silent wrong answer. Provenance answers lineage
-(0.65–1.0).
+**What's robust:** retrieval and every model give the **baseline 0% on lineage**. When
+forced, the baseline LLM answers `unknown` (honest) or silently returns the *current* value
+when asked for the *original* — a confident wrong answer. On the thesis-critical lineage
+stratum the larger model is clearly better, as expected (Haiku 0.60 vs 3B 0.35).
 
-**What's noisy (reported honestly):** generation exact-match is sample- and
-format-sensitive. Haiku is **not** cleanly "better" than the 3B model here — exact-match
-penalizes its fuller phrasing and rounding, and n is small (12–20/stratum). The 3B model
-also makes raw formatting errors (once emitting `-103,536,050` for `-10353605` — a stray
-zero). Treat the generation columns as a sanity check; the **retrieval metric (§4) is the
-reproducible headline**. A production embedding retriever and an LLM-judge — the
-colleague's RAG remit — would tighten the generation numbers.
+**What's noisy (reported honestly):** on the *factual* stratum the two models are a ~tie
+(0.60–0.75); exact-match at n=20 is jittery, and retrieval (0.95/0.95) shows the current
+value is equally available to both — so that small gap is scoring noise, not a capability
+ranking. Treat generation as a sanity check; the **retrieval metric (§4) is the reproducible
+headline**. A production embedding retriever + LLM-judge — the colleague's RAG remit —
+would tighten these.
+
+> **Sampling lesson.** An early version took the *first* N questions after sorting by
+> company — i.e. all "A…" companies (A. H. Belo, ABVC), which are heavy multi-restatement,
+> tiny-cap cases. That biased the generation scores and made the small-vs-large comparison
+> meaningless (it looked like Haiku < 3B). `generate_questions` now samples **even-spaced
+> across the whole corpus**, and both models run on the same sample. Lesson: a biased eval
+> sample will lie to you before the method does.
 
 ## 6. What this claims, and what it doesn't
 

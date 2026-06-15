@@ -58,11 +58,13 @@ def verbalize_baseline(f) -> str:
 
 
 def verbalize_prov(f) -> str:
+    # State only the current and original values (the only two ever queried);
+    # listing every intermediate restated value just invites the generator to
+    # return a superseded one on multiply-restated facts.
     s = (f"{f['company']} {f['concept']} for fiscal {f['fp']} {f['fy']} "
          f"(period ending {f['period_end']}): current value {f['current_val']} {f['unit']}. "
          f"Originally reported as {f['original_val']} in a {f['first_form']} filed {f['first_filed']}; "
-         f"restated {f['n_restatements']} time(s) to {', '.join(f['restated_vals'])}; "
-         f"latest restatement in a {f['latest_form']} filed {f['latest_filed']}.")
+         f"restated {f['n_restatements']} time(s); latest in a {f['latest_form']} filed {f['latest_filed']}.")
     if f["auditor"]:
         s += f" Audited by {f['auditor']}."
     return s

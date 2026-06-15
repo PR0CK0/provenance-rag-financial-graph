@@ -1,20 +1,21 @@
 {
   "model": "claude-haiku (agent)",
   "k": 5,
-  "n_per_stratum": 12,
+  "n_per_stratum": 20,
+  "sample": "representative, identical to 3B run",
   "table": {
     "CURR-OK": {
-      "n": 12,
-      "prov_gen": 0.667,
-      "baseline_gen": 0.667
+      "n": 20,
+      "prov_gen": 0.6,
+      "baseline_gen": 0.6
     },
     "REQ-PROV-original": {
-      "n": 12,
-      "prov_gen": 0.667,
+      "n": 20,
+      "prov_gen": 0.6,
       "baseline_gen": 0.0
     },
     "REQ-PROV-auditor": {
-      "n": 12,
+      "n": 20,
       "prov_gen": 1.0,
       "baseline_gen": 0.0
     }
