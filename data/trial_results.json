@@ -1,0 +1,20 @@
+{
+  "k": 5,
+  "table": {
+    "CURR-OK": {
+      "n": 200,
+      "prov_retrieved": 0.965,
+      "baseline_retrieved": 0.95
+    },
+    "REQ-PROV-auditor": {
+      "n": 200,
+      "prov_retrieved": 1.0,
+      "baseline_retrieved": 0.0
+    },
+    "REQ-PROV-original": {
+      "n": 200,
+      "prov_retrieved": 0.93,
+      "baseline_retrieved": 0.01
+    }
+  }
+}

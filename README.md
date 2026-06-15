@@ -142,6 +142,50 @@ balance-sheet (instant) restatements are out of scope by construction. For full-
 coverage, the SEC bulk *Financial Statement Data Sets* can be diffed offline — noted
 as future work, not required for the experiment.
 
+## Experiment: provenance-present vs provenance-absent
+
+This corpus is one arm of a controlled comparison. `baseline.py` renders the **same facts**
+two ways, and the only variable is whether the lineage is present:
+
+| Corpus | Built by | Contains |
+|---|---|---|
+| provenance-PRESENT | `verbalize_prov` | one chunk per restatement: original value, restated value, both filings/dates, auditor |
+| provenance-ABSENT (baseline) | `verbalize_baseline` | current-state only — the latest value per (company, concept, period). Original value, "was restated", who/when: **gone** |
+
+`trial.py` runs a self-contained **retrieval trial** — the same pure-Python BM25 retriever over
+both corpora, with questions auto-generated from the data (so gold answers are known, not judged),
+in three strata:
+
+- `CURR-OK` — answerable from current state ("what is Apple's FY2008 net income?")
+- `REQ-PROV-original` — needs lineage ("what was it *originally*, before restatement?")
+- `REQ-PROV-auditor` — needs a connector ("which firm audited that restatement?")
+
+```bash
+python -m provrag.baseline    # -> data/baseline_currentstate.csv + both verbalized corpora
+python -m provrag.trial       # retrieval trial (NO LLM needed)
+python -m provrag.trial --generate --model ministral-3:3b   # + optional local-Ollama generation
+```
+
+**Core metric (no LLM): answer-coverage@k** — is the gold answer even *present* in the retrieved
+context? Measured on the full corpus (200/stratum, k=5):
+
+| stratum | prov | baseline |
+|---|---|---|
+| CURR-OK | 0.97 | **0.95** — parity (the placebo) |
+| REQ-PROV-original | 0.93 | **0.01** |
+| REQ-PROV-auditor | 1.00 | **0.00** |
+
+**Read:** prov ≈ baseline on factual questions; prov ≫ baseline on lineage questions. The baseline
+isn't merely *worse* — its corpus doesn't contain the lineage, so it is **information-theoretically
+incapable** of answering `REQ-PROV`. That interaction (parity on factual, gap on lineage) is the result.
+
+**Optional generation** (local Ollama, `ministral-3:3b`) confirms it end-to-end: baseline scores
+**0%** on both lineage strata even with a real LLM. Caveats reported honestly — generation quality is
+model-dependent: small local models reformat numbers (exact-match under-counts) and can be *distracted*
+by the longer provenance context on trivial factual questions (baseline's terse current-state actually
+generates slightly better there). A larger model / LLM-judge — the colleague's RAG remit — closes that;
+the no-LLM retrieval metric above is the reproducible headline.
+
 ## Schema (PROV-O)
 ```mermaid
 graph LR
