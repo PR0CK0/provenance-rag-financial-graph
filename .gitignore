@@ -15,6 +15,9 @@ htmlcov/
 data/raw/
 # round-trip check artifact
 data/restatements.roundtrip.csv
+# ~20MB regenerable build artifact — rebuild in 1s from the committed TTL:
+#   python -m provrag.explore --no-assets
+web/explore.html
 
 # OS
 .DS_Store

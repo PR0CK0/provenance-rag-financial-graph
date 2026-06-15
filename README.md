@@ -6,6 +6,37 @@ experiment: the provenance is real SEC data (not synthetic), and the same facts 
 expressed as both a spreadsheet and a knowledge graph — so the experimental variable
 is **provenance content, not file format**.
 
+## What's in the corpus
+
+A knowledge graph of **real financial restatements by US public companies**, pulled live
+from SEC EDGAR. Every node and value is sourced from a filing — nothing is invented.
+
+**It contains:**
+
+| Thing | What it is |
+|---|---|
+| Companies | US public issuers that amended a report (`prov:Organization`) |
+| Restatement events | a figure corrected across two filings (`pr:Restatement`) |
+| Figures | the actual reported dollar (or per-share) values, original and restated (`pr:Figure`) |
+| Filings | the source documents — original 10-K/10-Q and the amended 10-K/A · 10-Q/A (`pr:Filing`) |
+| Periods | the fiscal quarter/year each figure covers (`pr:Period`) |
+| Auditors | the audit firm behind the filing, by PCAOB id (`pr:Auditor`) |
+| Industries | the company's SIC sector (`pr:Industry`) |
+
+**Coverage:** seven income-statement line items — `NetIncomeLoss`, `Revenues`,
+`RevenueFromContractWithCustomerExcludingAssessedTax`, `OperatingIncomeLoss`, `GrossProfit`,
+`CostOfGoodsAndServicesSold`, `EarningsPerShareDiluted` — over fiscal periods in the XBRL era
+(~2009 onward).
+
+**Scale (current corpus):** ~260 companies · ~686 revision events · 4,171 figure-level rows ·
+~160k triples · 67 audit firms · 132 industries (exact counts in `data/manifest.json`). The
+interactive explorer (`web/explore.html`) is regenerated from the TTL with
+`python -m provrag.explore --no-assets`; it is not committed (it is a ~20 MB build artifact).
+
+**Deliberately *not* included** (so expectations are set): balance-sheet/instant concepts
+(assets, liabilities), pre-2009 restatements (no XBRL), non-US filers, and restatements that
+don't change a numeric value. Auditor data covers FY2021+ (when the tag became mandatory).
+
 ## What is a restatement?
 
 When a public company files its financials with the SEC (a **10-K** annual or **10-Q**
